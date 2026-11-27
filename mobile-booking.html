@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>氧眠生活 · 约课</title>
+<style>
+/* ============================================================
+   [SHARED-BASE] 共享设计系统 —— 其他页面原样复用本块，仅在其后追加页面样式
+   设计语言：东方疗愈 × 深氧科技 / 松绿 · 玉青 · 氧气青 · 会员金
+   ============================================================ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+:root{
+  --pine:#0E3B34; --pine-2:#155248; --jade:#2E8C7B; --teal:#4FA99B; --mint:#8FD9CB; --oxy:#5ED0C3;
+  --mist:#F7F8F7; --mist-2:#ECEFED; --paper:#FFFFFF;
+  --ink:#14302A; --ink-2:#5E716A; --ink-3:#97A69F;
+  --gold:#C6A15B; --gold-2:#EAD3A0; --coral:#E0785C;
+  --line:#E2EAE4;
+  --r-xl:16px; --r-lg:12px; --r-md:10px; --r-sm:8px;
+  --sh-1:0 2px 10px rgba(14,59,52,.05),0 1px 2px rgba(14,59,52,.04);
+  --sh-2:0 14px 34px rgba(14,59,52,.14);
+  --ff-display:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun",serif;
+  --ff-body:-apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",sans-serif;
+  --ff-num:"Palatino Linotype","Constantia","Cambria","Georgia",serif;
+}
+body{
+  font-family:var(--ff-body); color:var(--ink); background:#EFF2EF; min-height:100vh;
+  background-image:radial-gradient(1100px 500px at 12% -6%,rgba(94,208,195,.16),transparent 60%),
+                   radial-gradient(900px 520px at 92% 108%,rgba(198,161,91,.12),transparent 55%);
+  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+}
+a{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
+button{font-family:inherit;-webkit-tap-highlight-color:transparent}
+img,svg{display:block}
+.stage{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:28px 0}
+.phone{
+  width:375px;height:812px;background:#0B1D19;border-radius:56px;padding:9px;flex:none;position:relative;
+  box-shadow:0 30px 80px rgba(11,29,25,.38),0 4px 18px rgba(11,29,25,.22);
+}
+.screen{
+  position:relative;width:100%;height:100%;background:var(--mist);border-radius:47px;overflow:hidden;
+  display:flex;flex-direction:column;
+}
+.island{position:absolute;top:9px;left:50%;transform:translateX(-50%);width:92px;height:21px;border-radius:11px;background:#0B1714;z-index:40}
+.statusbar{position:relative;z-index:35;display:flex;align-items:center;justify-content:space-between;padding:14px 26px 6px;font-size:13px;font-weight:600;color:var(--ink);flex:none}
+.statusbar .sb-time{font-family:var(--ff-num);letter-spacing:.3px}
+.statusbar .sb-icons{display:flex;align-items:center;gap:5px}
+.page{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding-bottom:calc(104px + env(safe-area-inset-bottom));scroll-behavior:smooth}
+.page::-webkit-scrollbar{display:none}
+.tabbar{
+  position:absolute;left:0;right:0;bottom:0;z-index:30;display:flex;align-items:stretch;justify-content:space-around;
+  background:rgba(255,255,255,.94);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  border-top:1px solid rgba(20,48,42,.07);
+  padding:8px 6px calc(10px + env(safe-area-inset-bottom));
+}
+.tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:56px;font-size:10.5px;color:var(--ink-3);transition:color .2s}
+.tab svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.tab.active{color:var(--pine)}
+.tab.active svg{stroke-width:1.9}
+.tab--mall{margin-top:-22px}
+.mall-btn{
+  width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(145deg,#D9B36C,#B98F45);color:#fff;
+  box-shadow:0 8px 20px rgba(185,143,69,.42),inset 0 1px 0 rgba(255,255,255,.5);
+  border:3px solid #fff;transition:transform .18s ease-out;
+}
+.mall-btn svg{width:24px;height:24px;stroke:#fff;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tab:active .mall-btn{transform:scale(.94)}
+.mall-label{color:var(--ink-3);margin-top:1px}
+/* 卡片与通用组件 */
+.card{background:var(--paper);border-radius:var(--r-lg);border:1px solid var(--line);box-shadow:var(--sh-1)}
+.sec-head{display:flex;align-items:flex-end;justify-content:space-between;padding:26px 20px 14px}
+.sec-head .t{font-family:var(--ff-display);font-size:21px;font-weight:700;letter-spacing:.5px}
+.sec-head .t small{display:block;font-family:var(--ff-num);font-size:10px;letter-spacing:2.4px;color:var(--ink-3);font-weight:400;margin-top:3px;text-transform:uppercase}
+.sec-head .more{font-size:12.5px;color:var(--ink-2);display:flex;align-items:center;gap:2px;padding:6px 2px}
+.sec-head .more svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:none;cursor:pointer;font-size:14px;font-weight:600;border-radius:999px;transition:transform .16s ease-out,box-shadow .2s,opacity .2s}
+.btn:active{transform:scale(.965)}
+.btn:focus-visible{outline:2px solid var(--jade);outline-offset:2px}
+.btn-primary{background:linear-gradient(135deg,#17584C,#0E3B34);color:#fff;padding:13px 22px;box-shadow:0 8px 18px rgba(14,59,52,.25)}
+.btn-gold{background:linear-gradient(135deg,#E0BF7E,#C1974C);color:#fff;padding:13px 22px;box-shadow:0 8px 18px rgba(193,151,76,.32)}
+.btn-ghost{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.55);color:#fff;padding:13px 20px;backdrop-filter:blur(6px)}
+.btn[disabled]{opacity:.5;pointer-events:none}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;color:var(--jade);background:#E7F2EE;border:1px solid #D5E9E2;border-radius:999px;padding:4px 10px;white-space:nowrap}
+/* 轻提示 */
+.toast{
+  position:absolute;left:50%;bottom:118px;transform:translateX(-50%) translateY(14px);z-index:90;
+  background:rgba(17,43,36,.94);color:#F2F7F4;font-size:13px;padding:11px 20px;border-radius:999px;
+  box-shadow:0 10px 26px rgba(0,0,0,.28);opacity:0;pointer-events:none;transition:opacity .24s ease-out,transform .24s ease-out;
+  max-width:82%;text-align:center;backdrop-filter:blur(6px);
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+/* 弹层（底部抽屉 / 居中弹窗） */
+.sheet-mask,.modal-mask{position:absolute;inset:0;background:rgba(8,22,18,.45);opacity:0;pointer-events:none;transition:opacity .26s ease-out;z-index:70;backdrop-filter:blur(2px)}
+.sheet-mask.show,.modal-mask.show{opacity:1;pointer-events:auto}
+.sheet{
+  position:absolute;left:0;right:0;bottom:0;z-index:75;background:var(--paper);
+  border-radius:16px 16px 0 0;transform:translateY(102%);transition:transform .3s cubic-bezier(.32,.72,.28,1);
+  padding:10px 20px calc(22px + env(safe-area-inset-bottom));max-height:88%;
+  display:flex;flex-direction:column;box-shadow:0 -18px 44px rgba(8,22,18,.22);
+}
+.sheet.open{transform:translateY(0)}
+.sheet .grab{width:38px;height:4.5px;border-radius:3px;background:#DDE6E0;margin:4px auto 12px;flex:none}
+.sheet .sheet-hd{display:flex;align-items:center;justify-content:space-between;flex:none}
+.sheet .sheet-hd b{font-family:var(--ff-display);font-size:17px;letter-spacing:.5px}
+.sheet .x{width:32px;height:32px;border-radius:50%;background:var(--mist);border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ink-2)}
+.sheet .x svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+.sheet .sheet-bd{overflow-y:auto;padding:14px 2px 4px;flex:1}
+.modal{position:absolute;inset:0;z-index:75;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.modal .modal-card{
+  width:86%;max-height:76%;overflow-y:auto;background:var(--paper);border-radius:16px;padding:20px;
+  transform:scale(.94) translateY(10px);opacity:0;transition:transform .24s ease-out,opacity .24s ease-out;
+  box-shadow:0 24px 60px rgba(8,22,18,.3);
+}
+.modal.open .modal-card{transform:scale(1) translateY(0);opacity:1;pointer-events:auto}
+/* 需求文档模块（默认折叠，轻量不抢镜） */
+.doc-fab{
+  position:fixed;left:10px;bottom:16px;z-index:60;display:inline-flex;align-items:center;gap:6px;
+  background:rgba(94,102,98,.72);color:#F4F7F5;border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(8px);
+  font-size:12px;padding:9px 14px;border-radius:999px;cursor:pointer;min-height:40px;min-width:40px;justify-content:center;
+  opacity:.6;transition:opacity .2s;letter-spacing:.5px;
+}
+.doc-fab:hover,.doc-fab:focus-visible{opacity:1;outline:none}
+.doc-fab svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.doc-mask{position:fixed;inset:0;background:rgba(10,20,17,.4);opacity:0;pointer-events:none;transition:opacity .25s;z-index:95}
+.doc-mask.show{opacity:1;pointer-events:auto}
+.doc-drawer{
+  position:fixed;top:0;right:0;bottom:0;width:min(88vw,430px);background:#FAFBF8;z-index:96;
+  transform:translateX(104%);transition:transform .3s cubic-bezier(.32,.72,.28,1);
+  display:flex;flex-direction:column;box-shadow:-20px 0 50px rgba(0,0,0,.2);
+}
+.doc-drawer.open{transform:translateX(0)}
+.doc-drawer .doc-hd{padding:18px 20px 12px;border-bottom:1px solid var(--line);flex:none}
+.doc-drawer .doc-hd .row{display:flex;align-items:center;justify-content:space-between}
+.doc-drawer .doc-hd b{font-size:15px;color:var(--ink)}
+.doc-drawer .doc-hd .x{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--ink-2)}
+.doc-drawer .doc-hd .x svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+.doc-drawer .doc-copy{display:flex;gap:8px;padding:12px 20px 0;flex:none}
+.doc-drawer .doc-copy button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:12.5px;padding:9px 0;border-radius:9px;cursor:pointer;transition:filter .15s}
+.doc-drawer .doc-copy button:hover{filter:brightness(.97)}
+.doc-drawer .doc-copy button:focus-visible{outline:2px solid var(--jade);outline-offset:2px}
+.doc-drawer .doc-copy .c-md{background:#EAF2EC;border:1px solid #D3E4DA;color:var(--pine)}
+.doc-drawer .doc-copy .c-rt{background:#F3EEE2;border:1px solid #E4D8BC;color:#7A5E26}
+.doc-drawer .doc-copy svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.doc-drawer .doc-bd{flex:1;overflow-y:auto;padding:14px 20px 28px;font-size:13px;color:var(--ink-2);line-height:1.75}
+.doc-drawer .doc-bd h1{font-size:19px;color:var(--ink);margin:8px 0 10px;font-family:var(--ff-display)}
+.doc-drawer .doc-bd h2{font-size:15px;color:var(--ink);margin:18px 0 8px;padding-left:9px;border-left:3px solid var(--jade)}
+.doc-drawer .doc-bd p{margin:8px 0}
+.doc-drawer .doc-bd ul{margin:8px 0 8px 18px}
+.doc-drawer .doc-bd blockquote{margin:10px 0;padding:8px 12px;background:#F1F5F1;border-radius:8px;color:var(--ink-2);font-size:12.5px}
+.doc-drawer .doc-bd table{border-collapse:collapse;width:100%;margin:10px 0;font-size:12.5px}
+.doc-drawer .doc-bd th,.doc-drawer .doc-bd td{border:1px solid #D8E2DB;padding:6px 8px;text-align:left}
+.doc-drawer .doc-bd th{background:#EDF4EF;color:var(--ink)}
+.doc-drawer .doc-bd .doc-empty{border:1px dashed #CBD8CF;border-radius:10px;padding:14px;text-align:center;color:var(--ink-3);font-size:12.5px;margin-top:6px}
+/* 动效与质感 */
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes breatheR{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.06);opacity:1}}
+@keyframes floatY{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes spinSlow{to{transform:rotate(360deg)}}
+.grain{position:absolute;inset:0;pointer-events:none;opacity:.05;z-index:20;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/></filter><rect width='140' height='140' filter='url(%23n)'/></svg>")}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+}
+/* 深色模式：保证可读性 */
+@media (prefers-color-scheme:dark){
+  :root{--mist:#0E1D19;--mist-2:#162A24;--paper:#14251F;--ink:#E9F1ED;--ink-2:#A5B8AF;--ink-3:#6B8077;--line:#22382F}
+  body{background:#0A1512;background-image:none}
+  .tabbar{background:rgba(16,33,28,.94);border-top-color:rgba(255,255,255,.07)}
+  .card{border-color:var(--line)}
+  .chip{background:#1B332B;border-color:#2A4A3E;color:var(--mint)}
+  .sheet,.modal .modal-card{background:var(--paper)}
+  .doc-drawer{background:#101B17}
+  .doc-drawer .doc-copy .c-md{background:#1B2E27;border-color:#2A4038;color:var(--mint)}
+  .doc-drawer .doc-copy .c-rt{background:#2A2416;border-color:#4A3E22;color:var(--gold-2)}
+  .doc-drawer .doc-bd blockquote{background:#182822}
+  .doc-drawer .doc-bd th{background:#1B2E27}
+  .grain{opacity:.08;mix-blend-mode:screen}
+}
+
+/* ============================================================
+   [SHARED-CHROME-END] 共享块结束
+   ============================================================ */
+
+/* ============================================================
+   [PAGE-BOOKING] 约课页专属样式
+   ============================================================ */
+.bk-hd{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:4px 18px 14px}
+.bk-hd .overline{display:block;font-family:var(--ff-num);font-size:9.5px;letter-spacing:2.6px;color:var(--ink-3);text-transform:uppercase;margin-bottom:5px}
+.bk-hd h1{font-family:var(--ff-display);font-size:30px;font-weight:700;letter-spacing:2px;line-height:1.15}
+.bk-hd .sub{margin-top:6px;font-size:12.5px;color:var(--ink-2);letter-spacing:.4px}
+
+.dates{position:sticky;top:0;z-index:18;background:var(--paper);border-bottom:1px solid var(--line);box-shadow:0 6px 14px -12px rgba(14,59,52,.3);margin-top:2px}
+.dates .row{display:flex;padding:9px 6px 0;overflow-x:auto;scrollbar-width:none}
+.dates .row::-webkit-scrollbar{display:none}
+.date-tab{flex:1 0 0;min-width:0;padding:2px 0 0;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:none;cursor:pointer;color:var(--ink-3)}
+.date-tab .wd{font-size:12px;line-height:1.35;white-space:nowrap}
+.date-tab .dd{font-family:var(--ff-num);font-size:16.5px;font-weight:600;letter-spacing:.3px;color:var(--ink-2)}
+.date-tab .ln{display:block;width:22px;height:3px;border-radius:2px;background:transparent;margin-top:7px}
+.date-tab.on .wd{color:var(--coral);font-weight:600}
+.date-tab.on .dd{color:var(--coral);font-weight:700}
+.date-tab.on .ln{background:var(--coral)}
+
+.store-groups{display:flex;flex-direction:column;background:var(--paper)}
+.store-groups.in{animation:listIn .3s ease-out}
+@keyframes listIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.store-group{background:var(--paper)}
+.store-group + .store-group{border-top:6px solid var(--mist-2)}
+.store-group.hl{animation:hlPulse 1.4s ease-out}
+@keyframes hlPulse{0%{box-shadow:0 0 0 3px rgba(94,208,195,.55)}100%{box-shadow:none}}
+.sg-head{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:15px 16px 11px;background:var(--mist-2);border:none;cursor:pointer;text-align:left}
+.sg-head:active{background:#E8EEE9}
+.sg-mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.sg-name{font-size:16px;font-weight:700;display:flex;align-items:center;gap:7px;flex-wrap:wrap;letter-spacing:.2px}
+.sg-full-tag{font-size:9.5px;font-weight:600;color:var(--coral);background:#FDEFEA;border:1px solid #F6D8CD;border-radius:999px;padding:2px 7px}
+.sg-meta{font-size:11px;color:var(--ink-3)}
+.sg-chev{flex:none;width:16px;height:16px;stroke:var(--ink-3);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s ease-out}
+.store-group.closed .sg-chev{transform:rotate(-90deg)}
+.store-group.closed .sg-body{display:none}
+.sg-full{display:flex;align-items:center;gap:9px;padding:14px 16px;font-size:12.5px;color:var(--ink-2);border-top:1px solid var(--line)}
+.sg-full svg{width:17px;height:17px;stroke:var(--gold);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.sg-full .sg-mini{margin-left:auto;font-size:12px;font-weight:600;padding:6px 12px;border-radius:999px;background:none;border:1px solid var(--line);color:var(--coral);cursor:pointer}
+.sg-full .sg-mini:active{transform:scale(.95)}
+
+.coach-card{display:flex;gap:13px;padding:15px 16px;align-items:center;border-top:1px solid var(--line);background:var(--paper)}
+.coach-av{flex:none;width:60px;height:60px;border-radius:50%;background:#DCE8E0 url("data:image/jpeg;base64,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") center/cover no-repeat}
+.coach-av.sm{width:46px;height:46px}
+.coach-info{flex:1;min-width:0}
+.coach-name{font-size:16.5px;font-weight:700;letter-spacing:.2px}
+.coach-badge{font-size:10px;font-weight:600;padding:3px 8px;border-radius:999px;letter-spacing:.2px}
+.coach-badge.jade{background:#E7F2EE;color:var(--jade);border:1px solid #D5E9E2}
+.coach-badge.gold{background:linear-gradient(135deg,#F3E7C8,#E3C78E);color:#6E5322;border:1px solid #E0C887}
+.coach-tags{font-size:12px;color:var(--ink-3);margin-top:5px;line-height:1.5}
+.coach-time{font-size:12px;color:var(--ink-2);margin-top:4px}
+.coach-time .num{font-family:var(--ff-num);font-weight:inherit;letter-spacing:.3px}
+.coach-side{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.side-lab{font-size:10.5px;color:var(--ink-3);letter-spacing:.2px}
+.side-row{display:flex;align-items:center;gap:10px}
+.side-num{min-width:40px;height:32px;padding:0 6px;display:flex;align-items:center;justify-content:center;background:var(--mist-2);border-radius:8px;font-family:var(--ff-num);font-size:16px;font-weight:700;color:var(--ink)}
+.side-book{border:none;background:none;color:var(--coral);font-size:13.5px;font-weight:600;padding:6px 0;cursor:pointer}
+.side-book:active{opacity:.7}
+
+.foot-brand{text-align:center;font-size:10.5px;color:var(--ink-3);letter-spacing:2px;padding:26px 0 6px}
+.foot-brand i{font-style:normal;color:var(--jade)}
+
+.date-tab:focus-visible,.sg-head:focus-visible,.side-book:focus-visible{outline:2px solid var(--jade);outline-offset:2px}
+
+/* 约课页深色模式补充覆盖 */
+@media (prefers-color-scheme:dark){
+  .coach-badge.jade{background:#1B332B;border-color:#2A4A3E;color:var(--mint)}
+  .coach-badge.gold{background:#2A2416;border-color:#4A3E22;color:var(--gold-2)}
+  .sg-full-tag{background:#2E1D16;border-color:#4A2E20}
+}
+
+@media (max-width:520px){
+  .stage{padding:0;display:block}
+  .phone{width:100vw;height:100dvh;border-radius:0;padding:0;box-shadow:none}
+  .screen{border-radius:0}
+  .island{display:none}
+  .statusbar{padding:14px 22px 4px}
+  .doc-fab{left:10px;bottom:calc(96px + env(safe-area-inset-bottom))}
+}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="phone">
+    <div class="screen">
+      <div class="island"></div>
+      <div class="grain"></div>
+
+      <!-- [SHARED-STATUSBAR] 状态栏 -->
+      <div class="statusbar">
+        <span class="sb-time">9:41</span>
+        <span class="sb-icons">
+          <svg width="16" height="11" viewBox="0 0 16 11"><path d="M1 4.2C2.2 3 3.6 2.4 5 2.4M5 2.4C6.4 2.4 7.8 3 9 4.2M5 2.4c-.3 0-.6 0-.9.1" stroke="#14302A" stroke-width="1.2" fill="none" stroke-linecap="round"/><path d="M3.4 6.6c.9-.7 1.9-1 2.9-1s2 .3 2.9 1" stroke="#14302A" stroke-width="1.2" fill="none" stroke-linecap="round"/><path d="M5.8 9c.4-.2.9-.2 1.3 0" stroke="#14302A" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>
+          <svg width="16" height="11" viewBox="0 0 16 11"><rect x="0.6" y="6" width="2.4" height="4.4" rx="0.6" fill="#14302A"/><rect x="4.6" y="4" width="2.4" height="6.4" rx="0.6" fill="#14302A"/><rect x="8.6" y="2" width="2.4" height="8.4" rx="0.6" fill="#14302A"/><rect x="12.6" y="0.4" width="2.4" height="10" rx="0.6" fill="#14302A" opacity=".35"/></svg>
+          <svg width="23" height="11" viewBox="0 0 23 11"><rect x="0.5" y="0.5" width="18.5" height="10" rx="3" fill="none" stroke="#14302A" stroke-width="1" opacity=".5"/><rect x="2" y="2" width="14.5" height="7" rx="1.6" fill="#14302A"/><path d="M21.4 4v3c1-.2 1.5-.8 1.5-1.5S22.4 4.2 21.4 4Z" fill="#14302A" opacity=".5"/></svg>
+        </span>
+      </div>
+
+      <!-- ================= 页面内容 ================= -->
+      <main class="page" id="page">
+        <header class="bk-hd" style="animation:rise .5s ease-out both">
+          <div>
+            <span class="overline">Oxygen Sleep Club · 私教预约</span>
+            <h1>约课</h1>
+            <div class="sub">健康大使 · 一对一氧眠私教</div>
+          </div>
+        </header>
+
+        <div class="dates" style="animation:rise .5s ease-out .08s both">
+          <div class="row" id="dateRow"></div>
+        </div>
+
+        <div class="store-groups" id="coachList" style="animation:rise .5s ease-out .15s both"></div>
+
+        <div class="foot-brand">— 氧眠生活 · 让每一次呼吸都算数 <i>◉</i> —</div>
+      </main>
+
+      <!-- [SHARED-TABBAR] 底部导航（当前页：约课） -->
+      <nav class="tabbar" aria-label="底部导航">
+        <a class="tab" href="./index.html" aria-label="首页">
+          <svg viewBox="0 0 24 24"><path d="M3.5 10.8 12 3.6l8.5 7.2"/><path d="M5.5 9.5V20h13V9.5"/><path d="M9.8 20v-5.6h4.4V20"/></svg><span>首页</span>
+        </a>
+        <a class="tab active" href="./mobile-booking.html" aria-label="约课">
+          <svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 9.5h17M8 2.8v4M16 2.8v4"/><path d="M8.5 14h2.2M13.5 14h2M8.5 17.4h7"/></svg><span>约课</span>
+        </a>
+        <a class="tab tab--mall" href="#" id="btnMall" aria-label="商城（即将上线）">
+          <span class="mall-btn"><svg viewBox="0 0 24 24"><path d="M6.2 8h11.6l1.4 11.4a1.3 1.3 0 0 1-1.3 1.4H6.1a1.3 1.3 0 0 1-1.3-1.4L6.2 8Z"/><path d="M8.6 10V6.8a3.4 3.4 0 0 1 6.8 0V10"/></svg></span>
+          <span class="mall-label">商城</span>
+        </a>
+        <a class="tab" href="./mobile-discover.html" aria-label="发现">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M15.2 8.8 13.6 13.6 8.8 15.2l1.6-4.8Z"/><circle cx="12" cy="12" r=".6"/></svg><span>发现</span>
+        </a>
+        <a class="tab" href="./mobile-mine.html" aria-label="我的">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="8.2" r="3.9"/><path d="M4.8 20.4c1.4-3.9 4-5.9 7.2-5.9s5.8 2 7.2 5.9"/></svg><span>我的</span>
+        </a>
+      </nav>
+
+      <div class="toast" id="toast" role="status"></div>
+    </div>
+  </div>
+</div>
+
+<!-- [PAGE-BOOKING-SPRITE] 内联 SVG 精灵（门店场景 + 教练头像，id 全页唯一，供 <use> 复用） -->
+<svg style="display:none" aria-hidden="true">
+  <!-- 门店 1 西溪旗舰店（复制自首页） -->
+  <symbol id="scene-1" viewBox="0 0 400 228">
+    <defs>
+      <linearGradient id="s1sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F3D9A8"/><stop offset=".55" stop-color="#E5A879"/><stop offset="1" stop-color="#9DB9AB"/></linearGradient>
+      <linearGradient id="s1water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6F9C8D"/><stop offset="1" stop-color="#3E6E61"/></linearGradient>
+      <linearGradient id="s1glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF3D6"/><stop offset="1" stop-color="#FFD99E"/></linearGradient>
+      <filter id="s1blur"><feGaussianBlur stdDeviation="7"/></filter>
+    </defs>
+    <rect width="400" height="228" fill="url(#s1sky)"/>
+    <circle cx="208" cy="96" r="52" fill="#FFE9BC" opacity=".95" filter="url(#s1blur)"/>
+    <path d="M0 150 C60 128 120 156 176 138 C236 118 300 142 400 126 L400 168 L0 168 Z" fill="#2F5B4E" opacity=".85"/>
+    <rect y="162" width="400" height="66" fill="url(#s1water)"/>
+    <path d="M14 158l7-26 7 26 7-18 7 18 7-24 7 24 7-16 7 16 8-26 8 26 8-18 8 18 8-24 8 24 8-16 8 16 8-26 8 26 8-18 8 18 8-24 8 24 8-16 8 16 8-26 8 26 8-18 8 18 8-24 8 24 8-16 8 16 8-26 8 26 8-18 8 18 8-24 8 24 8-16 8 16 8-26 8 26 8-18 8 18 8-24 8 24 8-16 8 16" stroke="#245243" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <ellipse cx="120" cy="192" rx="60" ry="3" fill="#FFE3A6" opacity=".55" filter="url(#s1blur)"/>
+    <ellipse cx="300" cy="205" rx="48" ry="2.6" fill="#FFE3A6" opacity=".4" filter="url(#s1blur)"/>
+    <rect x="118" y="86" width="164" height="82" rx="9" fill="url(#s1glass)" opacity=".96"/>
+    <rect x="112" y="76" width="176" height="13" rx="6.5" fill="#0F453C"/>
+    <rect x="132" y="98" width="44" height="52" rx="4" fill="#FFEFC4"/>
+    <rect x="184" y="98" width="44" height="52" rx="4" fill="#FFE7AF"/>
+    <rect x="236" y="98" width="32" height="52" rx="4" fill="#FFEFC4"/>
+    <path d="M136 124h36M136 140h36M188 124h36M188 140h36M240 124h24" stroke="#D9B36C" stroke-width="2.4"/>
+    <rect x="188" y="146" width="24" height="22" rx="2" fill="#7A5E26"/>
+    <rect x="226" y="126" width="14" height="14" rx="3" fill="#0F453C"/>
+    <circle cx="126" cy="172" r="9" fill="#1C5A4C"/><circle cx="146" cy="172" r="9" fill="#1C5A4C"/><circle cx="166" cy="172" r="9" fill="#1C5A4C"/>
+    <circle cx="284" cy="172" r="9" fill="#1C5A4C"/><circle cx="304" cy="172" r="9" fill="#1C5A4C"/>
+    <g fill="none" stroke="#EAFBF4" stroke-width="1.4" opacity=".8"><circle cx="170" cy="66" r="4"/><circle cx="230" cy="54" r="5.4"/><circle cx="252" cy="82" r="3.2"/><circle cx="150" cy="44" r="3"/></g>
+    <ellipse cx="200" cy="196" rx="130" ry="14" fill="#D8EBDD" opacity=".16" filter="url(#s1blur)"/>
+  </symbol>
+  <!-- 门店 2 城央会馆店（复制自首页） -->
+  <symbol id="scene-2" viewBox="0 0 400 228">
+    <defs>
+      <linearGradient id="s2sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#17333F"/><stop offset="1" stop-color="#0B2029"/></linearGradient>
+      <filter id="s2blur"><feGaussianBlur stdDeviation="6"/></filter>
+    </defs>
+    <rect width="400" height="228" fill="url(#s2sky)"/>
+    <circle cx="318" cy="46" r="20" fill="#F8EFD6"/>
+    <circle cx="318" cy="46" r="30" fill="#F8EFD6" opacity=".22" filter="url(#s2blur)"/>
+    <g fill="#FFF3D2"><circle cx="52" cy="38" r="1.4"/><circle cx="96" cy="66" r="1"/><circle cx="140" cy="30" r="1.6"/><circle cx="188" cy="52" r="1"/><circle cx="244" cy="34" r="1.3"/><circle cx="272" cy="70" r="1"/><circle cx="366" cy="84" r="1.3"/></g>
+    <g fill="#0D2830">
+      <rect x="0" y="120" width="64" height="88"/><rect x="64" y="136" width="46" height="72"/><rect x="0" y="150" width="30" height="58"/>
+      <rect x="300" y="128" width="100" height="80"/><rect x="272" y="148" width="28" height="60"/>
+    </g>
+    <g fill="#FFD98A" opacity=".8">
+      <rect x="10" y="132" width="7" height="9"/><rect x="26" y="146" width="7" height="9"/><rect x="42" y="128" width="7" height="9"/><rect x="10" y="158" width="7" height="9"/>
+      <rect x="312" y="140" width="7" height="9"/><rect x="328" y="152" width="7" height="9"/><rect x="344" y="136" width="7" height="9"/><rect x="362" y="150" width="7" height="9"/>
+    </g>
+    <rect x="104" y="100" width="192" height="102" rx="6" fill="#12312A"/>
+    <rect x="122" y="118" width="66" height="58" rx="5" fill="#FFE6AC"/>
+    <rect x="200" y="118" width="66" height="58" rx="5" fill="#FFDFA0"/>
+    <path d="M128 148h54M128 162h54M206 148h54M206 162h54" stroke="#C9A35C" stroke-width="2.2"/>
+    <rect x="272" y="126" width="16" height="50" rx="2" fill="#FFE6AC"/>
+    <path d="M104 96h192l-10 10h-172Z" fill="#143B31"/>
+    <path d="M172 130c3 8 9 8 12 0M212 130c3 8 9 8 12 0" stroke="#8A6A2E" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M118 106 h164" stroke="#C6A15B" stroke-width="9" stroke-linecap="round" opacity=".9"/>
+    <path d="M120 110.5c8-6 16-6 24 0s16 6 24 0 16 6 24 0 16 6 24 0 16 6 24 0 16 6 24 0" stroke="#D9B36C" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+    <circle cx="128" cy="210" r="10" fill="#1E4A3E"/><circle cx="152" cy="210" r="10" fill="#1E4A3E"/>
+    <circle cx="248" cy="210" r="10" fill="#1E4A3E"/><circle cx="272" cy="210" r="10" fill="#1E4A3E"/>
+    <ellipse cx="200" cy="214" rx="150" ry="10" fill="#F3C77C" opacity=".16" filter="url(#s2blur)"/>
+  </symbol>
+  <!-- 门店 3 森林氧吧店（复制自首页） -->
+  <symbol id="scene-3" viewBox="0 0 400 228">
+    <defs>
+      <linearGradient id="s3sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EDF4E3"/><stop offset="1" stop-color="#C9E0CE"/></linearGradient>
+      <filter id="s3blur"><feGaussianBlur stdDeviation="6"/></filter>
+    </defs>
+    <rect width="400" height="228" fill="url(#s3sky)"/>
+    <circle cx="86" cy="58" r="30" fill="#FFF2CC" opacity=".95" filter="url(#s3blur)"/>
+    <path d="M0 132 L26 58 L52 132Z" fill="#33614C"/><path d="M28 132 L62 44 L96 132Z" fill="#3F7057"/><path d="M62 134 L98 52 L134 134Z" fill="#335F4A"/>
+    <path d="M286 128 L316 48 L346 128Z" fill="#3A6A53"/><path d="M326 130 L360 52 L394 130Z" fill="#2F5C46"/>
+    <rect x="0" y="134" width="400" height="22" fill="#EAF4EA" opacity=".66" filter="url(#s3blur)"/>
+    <rect x="120" y="120" width="160" height="74" rx="4" fill="#8F5B38"/>
+    <path d="M106 122 L200 62 L294 122Z" fill="#6E4426"/>
+    <rect x="206" y="90" width="16" height="34" fill="#5B3720"/>
+    <rect x="142" y="136" width="52" height="40" rx="5" fill="#FFE4A4"/>
+    <rect x="212" y="136" width="46" height="40" rx="5" fill="#FFE4A4"/>
+    <path d="M148 156h40M218 156h34" stroke="#C9A35C" stroke-width="2.2"/>
+    <rect x="190" y="160" width="20" height="34" rx="2" fill="#5B3720"/>
+    <circle cx="240" cy="132" r="3" fill="#FFD98A"/>
+    <g fill="#FFFDF6" opacity=".75"><circle cx="258" cy="80" r="7" filter="url(#s3blur)"/><circle cx="276" cy="70" r="8" filter="url(#s3blur)"/><circle cx="296" cy="80" r="6" filter="url(#s3blur)"/></g>
+    <rect y="194" width="400" height="34" fill="#7CA476"/>
+    <path d="M180 194c20-8 34-2 44 0v34h-62c6-14 10-22 18-34Z" fill="#CDBB92"/>
+    <circle cx="98" cy="196" r="11" fill="#5E8A66"/><circle cx="316" cy="200" r="13" fill="#5E8A66"/><circle cx="340" cy="196" r="9" fill="#6B976F"/>
+    <ellipse cx="200" cy="140" width="150" height="12" fill="#FFFFFF" opacity=".28" filter="url(#s3blur)"/>
+  </symbol>
+  <!-- 门店 4 云端私享店（复制自首页） -->
+  <symbol id="scene-4" viewBox="0 0 400 228">
+    <defs>
+      <linearGradient id="s4sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B9DCE7"/><stop offset=".62" stop-color="#F6E3BE"/><stop offset="1" stop-color="#F5C99A"/></linearGradient>
+      <filter id="s4blur"><feGaussianBlur stdDeviation="7"/></filter>
+    </defs>
+    <rect width="400" height="228" fill="url(#s4sky)"/>
+    <circle cx="200" cy="120" r="42" fill="#FFF0C4" opacity=".95" filter="url(#s4blur)"/>
+    <path d="M-10 78c30-16 62-16 92 0s62 16 92 0 62 16 92 0 62 16 92 0 62 16 92 0" stroke="#D8E8EE" stroke-width="22" fill="none" stroke-linecap="round" opacity=".8"/>
+    <g fill="#FFFDF4" opacity=".96">
+      <ellipse cx="40" cy="176" rx="70" ry="26"/><ellipse cx="140" cy="188" rx="66" ry="30"/><ellipse cx="238" cy="180" rx="74" ry="28"/><ellipse cx="338" cy="190" rx="70" ry="30"/><ellipse cx="200" cy="200" rx="120" ry="34"/>
+    </g>
+    <ellipse cx="200" cy="152" rx="92" ry="12" fill="#E9C98F"/>
+    <path d="M128 158 C128 110 168 84 200 84 C232 84 272 110 272 158 Z" fill="#F8FCF6" stroke="#D9E6DC" stroke-width="2.5"/>
+    <path d="M152 158 C152 122 176 102 200 102 C224 102 248 122 248 158" fill="#FFF0C9" stroke="#E8CFA2" stroke-width="2"/>
+    <path d="M176 158 C176 140 188 130 200 130 C212 130 224 140 224 158" fill="#EFE0BE"/>
+    <circle cx="200" cy="176" r="5" fill="#C9A35C"/>
+    <path d="M168 92c-4-8-2-14 4-18M232 92c4-8 2-14-4-18" stroke="#5C7A82" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <g fill="none" stroke="#F4FBF6" stroke-width="1.4" opacity=".85"><circle cx="150" cy="64" r="4"/><circle cx="252" cy="56" r="5"/><circle cx="288" cy="86" r="3.2"/></g>
+    <ellipse cx="200" cy="170" width="160" height="10" fill="#FFF6DC" opacity=".5" filter="url(#s4blur)"/>
+  </symbol>
+
+  <!-- 教练头像 av-1 林清和（女 · 深色长发） -->
+  <symbol id="av-1" viewBox="0 0 96 96">
+    <defs>
+      <linearGradient id="av1bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#CDEDE4"/><stop offset="1" stop-color="#7CC8B8"/></linearGradient>
+      <clipPath id="av1clip"><circle cx="48" cy="48" r="48"/></clipPath>
+    </defs>
+    <g clip-path="url(#av1clip)">
+      <rect width="96" height="96" fill="url(#av1bg)"/>
+      <circle cx="48" cy="30" r="24" fill="#FFFFFF" opacity=".25"/>
+      <path d="M29.5 44C29.5 29.5 38.5 21 48 21s18.5 8.5 18.5 23v17c0 4.5-1.3 7-3.6 9.2-3.2-1.2-5.4-3.6-8.2-6-3.6 3.4-7.9 6-12.7 6s-9.1-2.6-12.7-6c-2.8 2.4-5 4.8-8.2 6-2.3-2.2-3.6-4.7-3.6-9.2Z" fill="#24443A"/>
+      <path d="M12.5 96c1.5-27 15-35 35.5-35s34 8 35.5 35Z" fill="#1F6B5C"/>
+      <path d="M42 52h12v13c0 3.2-2.6 5-6 5s-6-1.8-6-5Z" fill="#EBC5A8"/>
+      <circle cx="48" cy="42" r="17" fill="#F3D2B8"/>
+      <path d="M30.5 41.5C31 30.5 38 24 48 24s17 6.5 17.5 17.5c-1.9-4.3-5.2-6.9-9.3-6.9-3.7 0-7.3 1.8-11.6 3.9-2.7 1.3-5.4 2.4-13.1 3Z" fill="#24443A"/>
+    </g>
+  </symbol>
+  <!-- 教练头像 av-2 苏蔓（女 · 盘发） -->
+  <symbol id="av-2" viewBox="0 0 96 96">
+    <defs>
+      <linearGradient id="av2bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F6EACB"/><stop offset="1" stop-color="#DFC084"/></linearGradient>
+      <clipPath id="av2clip"><circle cx="48" cy="48" r="48"/></clipPath>
+    </defs>
+    <g clip-path="url(#av2clip)">
+      <rect width="96" height="96" fill="url(#av2bg)"/>
+      <circle cx="48" cy="32" r="26" fill="#FFFFFF" opacity=".3"/>
+      <path d="M30.5 45C30.5 31 38 22.5 48 22.5S65.5 31 65.5 45v16c0 4.5-1.2 7-3.4 9-3.2-1-5.4-3.2-8.2-5.6l-5.9 5.4-5.9-5.4c-2.8 2.4-5 4.6-8.2 5.6-2.2-2-3.4-4.5-3.4-9Z" fill="#5C3D22"/>
+      <circle cx="48" cy="12.5" r="7.5" fill="#5C3D22"/>
+      <path d="M12.5 96c1.5-27 15-35 35.5-35s34 8 35.5 35Z" fill="#D9B36C"/>
+      <path d="M42 53h12v13c0 3.2-2.6 5-6 5s-6-1.8-6-5Z" fill="#F0CDB4"/>
+      <circle cx="48" cy="42" r="17" fill="#F5D8BC"/>
+      <path d="M31.5 42C32 31.5 38.5 25 48 25s16 6.5 16.5 17c-1.6-4.4-4.9-7.2-9-7.2-3.7 0-7.3 1.9-11.6 4.1-2.6 1.4-5.4 2.5-12.4 3.1Z" fill="#5C3D22"/>
+      <circle cx="61" cy="33" r="2.6" fill="#C6A15B"/>
+    </g>
+  </symbol>
+  <!-- 教练头像 av-3 顾晚晴（女 · 齐耳短发） -->
+  <symbol id="av-3" viewBox="0 0 96 96">
+    <defs>
+      <linearGradient id="av3bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#D8EFE8"/><stop offset="1" stop-color="#8FD9CB"/></linearGradient>
+      <clipPath id="av3clip"><circle cx="48" cy="48" r="48"/></clipPath>
+    </defs>
+    <g clip-path="url(#av3clip)">
+      <rect width="96" height="96" fill="url(#av3bg)"/>
+      <circle cx="48" cy="32" r="25" fill="#FFFFFF" opacity=".28"/>
+      <path d="M29 45c.2-13.5 7.8-22.5 19-22.5S66.8 31.5 67 45v4.5c0 6.5-1.9 10.5-5 13-3.5-1.8-6-4.9-9.3-7.6-3.4 3.3-7.7 5.5-12.7 5.5s-9.3-2.2-12.7-5.5c-3.3 2.7-5.8 5.8-9.3 7.6-3.1-2.5-5-6.5-5-13Z" fill="#2F2A26"/>
+      <path d="M12.5 96c1.5-27 15-35 35.5-35s34 8 35.5 35Z" fill="#4FA99B"/>
+      <path d="M42 53h12v13c0 3.2-2.6 5-6 5s-6-1.8-6-5Z" fill="#EDC9AE"/>
+      <circle cx="48" cy="42" r="17" fill="#F4D4BB"/>
+      <path d="M30.5 41c.8-10.2 7-16.8 17.5-16.8S64.7 30.8 65.5 41c-1.4-3.5-3.8-5.9-7.4-5.9-2.7 0-5.4 1.2-8.4 2.8-2.6 1.4-5 2.4-9.6 2.7-3.8.2-7.4.6-9.6 1.4Z" fill="#2F2A26"/>
+    </g>
+  </symbol>
+  <!-- 教练头像 av-4 沈既明（男 · 利落短发） -->
+  <symbol id="av-4" viewBox="0 0 96 96">
+    <defs>
+      <linearGradient id="av4bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9ED0C4"/><stop offset="1" stop-color="#2E6B5E"/></linearGradient>
+      <clipPath id="av4clip"><circle cx="48" cy="48" r="48"/></clipPath>
+    </defs>
+    <g clip-path="url(#av4clip)">
+      <rect width="96" height="96" fill="url(#av4bg)"/>
+      <circle cx="48" cy="30" r="24" fill="#FFFFFF" opacity=".22"/>
+      <path d="M30 44c0-12.5 7.6-20.5 18-20.5S66 31.5 66 44c0 4.2-1.3 7.2-3.6 9.4-3.2-2.4-5.6-5.4-8.6-7.2l-3.3 3.6-3.3-3.6c-3 1.8-5.4 4.8-8.6 7.2-2.3-2.2-3.6-5.2-3.6-9.4Z" fill="#26221E"/>
+      <path d="M12.5 96c1.5-27 15-35 35.5-35s34 8 35.5 35Z" fill="#17584C"/>
+      <path d="M12.5 96c1.5-27 15-35 35.5-35s34 8 35.5 35Z" fill="none" stroke="#0E3B34" stroke-width="2" opacity=".35"/>
+      <path d="M42 53h12v13c0 3.2-2.6 5-6 5s-6-1.8-6-5Z" fill="#EDC9AE"/>
+      <circle cx="48" cy="42" r="16.5" fill="#F2CFB3"/>
+      <path d="M31.6 41.2c.6-7.8 6.7-13 16.4-13s15.8 5.2 16.4 13c-1.2-2.5-3-4-5.2-4-1.7 0-3.4.8-5.3 1.9-2-1.1-3.7-1.9-5.5-1.9-2.3 0-4 1.5-5 3.8Z" fill="#26221E"/>
+    </g>
+  </symbol>
+  <!-- 教练头像 av-5 陈屿（男 · 微卷棕发） -->
+  <symbol id="av-5" viewBox="0 0 96 96">
+    <defs>
+      <linearGradient id="av5bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#CFE5C9"/><stop offset="1" stop-color="#7CA476"/></linearGradient>
+      <clipPath id="av5clip"><circle cx="48" cy="48" r="48"/></clipPath>
+    </defs>
+    <g clip-path="url(#av5clip)">
+      <rect width="96" height="96" fill="url(#av5bg)"/>
+      <circle cx="48" cy="30" r="24" fill="#FFFFFF" opacity=".28"/>
+      <path d="M29.5 44c0-13 7.8-21 18.5-21S66.5 31 66.5 44c0 4.5-1.3 7.6-3.7 9.8-3.3-2.5-5.8-5.6-8.9-7.5-1.9 1.6-3.6 3.4-5.9 5.4-1.9-2.2-3.6-4-5.7-5.6-3 1.9-5.4 5-8.8 7.7-2.4-2.2-3.7-5.3-3.7-9.8Z" fill="#6B4A2E"/>
+      <path d="M12.5 96c1.5-27 15-35 35.5-35s34 8 35.5 35Z" fill="#5E8A66"/>
+      <path d="M42 53h12v13c0 3.2-2.6 5-6 5s-6-1.8-6-5Z" fill="#EDC9AE"/>
+      <circle cx="48" cy="42" r="16.5" fill="#F1CFB4"/>
+      <path d="M31.4 41c.6-8 6.8-13.2 16.6-13.2S64 33 64.6 41c-1.1-2.6-3-4.1-5.3-4.1-1.8 0-3.6.8-5.5 2-2-1.2-3.8-2-5.6-2-2.3 0-4 1.5-5.1 3.9Z" fill="#6B4A2E"/>
+    </g>
+  </symbol>
+  <!-- 教练头像 av-6 白露（女 · 浅色长发 + 金叶发饰） -->
+  <symbol id="av-6" viewBox="0 0 96 96">
+    <defs>
+      <linearGradient id="av6bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E4EFF4"/><stop offset="1" stop-color="#B9DCE7"/></linearGradient>
+      <clipPath id="av6clip"><circle cx="48" cy="48" r="48"/></clipPath>
+    </defs>
+    <g clip-path="url(#av6clip)">
+      <rect width="96" height="96" fill="url(#av6bg)"/>
+      <circle cx="48" cy="30" r="25" fill="#FFFFFF" opacity=".3"/>
+      <path d="M29.5 44C29.5 29.5 38.5 21 48 21s18.5 8.5 18.5 23v17c0 4.5-1.3 7-3.6 9.2-3.2-1.2-5.4-3.6-8.2-6-3.6 3.4-7.9 6-12.7 6s-9.1-2.6-12.7-6c-2.8 2.4-5 4.8-8.2 6-2.3-2.2-3.6-4.7-3.6-9.2Z" fill="#D8CFC0"/>
+      <path d="M12.5 96c1.5-27 15-35 35.5-35s34 8 35.5 35Z" fill="#F6F1E7"/>
+      <path d="M42 53h12v13c0 3.2-2.6 5-6 5s-6-1.8-6-5Z" fill="#F3DCC4"/>
+      <circle cx="48" cy="42" r="17" fill="#F7E3CF"/>
+      <path d="M30.5 41.5C31 30.5 38 24 48 24s17 6.5 17.5 17.5c-1.9-4.3-5.2-6.9-9.3-6.9-3.7 0-7.3 1.8-11.6 3.9-2.7 1.3-5.4 2.4-13.1 3Z" fill="#D8CFC0"/>
+      <path d="M58 28l6.5 3.5L58 35" stroke="#C6A15B" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </symbol>
+</svg>
+
+<!-- [SHARED-DOCMODULE] 需求文档模块（默认折叠） -->
+<button class="doc-fab" id="docFab" aria-label="打开需求文档">
+  <svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6Z"/><path d="M15 3v4h4M9 12h7M9 16h7"/></svg>需求文档
+</button>
+<div class="doc-mask" id="docMask"></div>
+<aside class="doc-drawer" id="docDrawer" aria-label="需求文档面板">
+  <div class="doc-hd">
+    <div class="row"><b>需求文档 · 约课</b>
+      <button class="x" id="docClose" aria-label="关闭需求文档"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+  </div>
+  <div class="doc-copy">
+    <button class="c-md" id="btnCopyMD"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>复制 Markdown</button>
+    <button class="c-rt" id="btnCopyRT"><svg viewBox="0 0 24 24"><rect x="8" y="3" width="12" height="14" rx="2"/><path d="M5 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-1"/></svg>复制富文本</button>
+  </div>
+  <div class="doc-bd" id="docBody"></div>
+</aside>
+
+<script>
+/* [SHARED-JS] 共享脚本（其他页面复用） */
+function toast(msg){
+  var el=document.getElementById('toast');
+  el.textContent=msg; el.classList.add('show');
+  clearTimeout(el._t); el._t=setTimeout(function(){el.classList.remove('show')},2200);
+}
+function openSheet(id){var s=document.getElementById(id);if(s){s.classList.add('open');document.getElementById('sheetMask').classList.add('show')}}
+function closeSheet(id){var s=document.getElementById(id);if(s){s.classList.remove('open');document.getElementById('sheetMask').classList.remove('show')}}
+function openModal(id){var m=document.getElementById(id);if(m){m.classList.add('open');document.getElementById('modalMask').classList.add('show')}}
+function closeModal(id){var m=document.getElementById(id);if(m){m.classList.remove('open');document.getElementById('modalMask').classList.remove('show')}}
+document.addEventListener('click',function(e){
+  var c=e.target.closest('[data-close]');
+  if(c){var box=c.closest('.sheet,.modal');if(box)box.classList.remove('open');
+    var mk=document.getElementById('sheetMask'),mm=document.getElementById('modalMask');
+    if(mk)mk.classList.remove('show');if(mm)mm.classList.remove('show');}
+});
+/* 商城按钮：仅按钮，无页面 */
+var mallBtn=document.getElementById('btnMall');
+if(mallBtn){mallBtn.addEventListener('click',function(e){e.preventDefault();toast('「氧眠商城」即将上线，敬请期待')});}
+/* 需求文档抽屉 */
+(function(){
+  var fab=document.getElementById('docFab'),drawer=document.getElementById('docDrawer'),
+      mask=document.getElementById('docMask'),close=document.getElementById('docClose');
+  function open(){drawer.classList.add('open');mask.classList.add('show')}
+  function shut(){drawer.classList.remove('open');mask.classList.remove('show')}
+  fab.addEventListener('click',open);mask.addEventListener('click',shut);close.addEventListener('click',shut);
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')shut()});
+  /* 文档内容：待需求确认后生成，此处为占位骨架 */
+  var md=[
+    '# 需求文档 · 约课（待生成）',
+    '',
+    '> 本模块默认内置、默认折叠。为避免编造未经确认的需求，文档正文将在与您逐条确认字段、逻辑与流转后生成。',
+    '',
+    '## 已规划章节',
+    '',
+    '1. 页面概述（页面名称 / 核心目标）',
+    '2. 字段清单（字段名 / 类型 / 校验 / 默认值 / 示例 / 来源）',
+    '3. 数据来源（业务层面，从哪条路径带过来）',
+    '4. 功能与交互逻辑（含成功 / 失败分支）',
+    '5. 页面流转（进入 / 跳出 / 条件 / 参数）',
+    '6. 边界与状态（空态 / 加载 / 失败 / 无权限 / 断网 / 极端数据）'
+  ].join('\n');
+  function render(md){
+    var html='',lines=md.split('\n');
+    for(var i=0;i<lines.length;i++){
+      var l=lines[i];
+      if(/^# /.test(l))html+='<h1>'+esc(l.slice(2))+'</h1>';
+      else if(/^## /.test(l))html+='<h2>'+esc(l.slice(3))+'</h2>';
+      else if(/^> /.test(l))html+='<blockquote>'+esc(l.slice(2))+'</blockquote>';
+      else if(/^\d+\. /.test(l))html+='<p>'+esc(l)+'</p>';
+      else if(l.trim()===''&&html.slice(-4)==='</p>')continue;
+      else html+='<p>'+esc(l)+'</p>';
+    }
+    html+='<div class="doc-empty">内容待确认后生成 · 在会话中发送「帮我在这个页面增加需求文档」即可开始</div>';
+    return html;
+  }
+  function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+  var rendered=render(md);
+  document.getElementById('docBody').innerHTML=rendered;
+  function copyMD(){
+    function done(){toast('已复制 Markdown')}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(md).then(done).catch(fbMD)}else fbMD();
+    function fbMD(){var ta=document.createElement('textarea');ta.value=md;ta.style.position='fixed';ta.style.left='-9999px';
+      document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done()}catch(e){toast('复制失败，请手动选择文本')}ta.remove()}
+  }
+  function copyRT(){
+    var full='<div style="font-family:-apple-system,\'PingFang SC\',\'Microsoft YaHei\',sans-serif;font-size:14px;color:#14302A;line-height:1.75">'+rendered+'</div>';
+    function fbRT(){var d=document.createElement('div');d.contentEditable='true';d.innerHTML=full;
+      d.style.position='fixed';d.style.left='-9999px';document.body.appendChild(d);
+      var r=document.createRange();r.selectNodeContents(d);var s=getSelection();s.removeAllRanges();s.addRange(r);
+      try{document.execCommand('copy');toast('已复制富文本')}catch(e){toast('复制失败，请手动选择文本')}
+      s.removeAllRanges();d.remove()}
+    if(navigator.clipboard&&window.ClipboardItem){
+      try{navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([full],{type:'text/html'})})]).then(function(){toast('已复制富文本')}).catch(fbRT)}catch(e){fbRT()}
+    }else fbRT();
+  }
+  document.getElementById('btnCopyMD').addEventListener('click',copyMD);
+  document.getElementById('btnCopyRT').addEventListener('click',copyRT);
+})();
+
+/* ================= [PAGE-BOOKING] 约课页脚本 ================= */
+var SLOTS=['10:00','11:30','14:00','15:30','19:00','20:30'];
+var COURSES={
+  deep:{name:'深氧调理',price:368},
+  sleep:{name:'睡眠管理',price:428},
+  breath:{name:'呼吸训练',price:298},
+  private:{name:'私享定制',price:998}
+};
+var CABINS=[
+  {name:'单人氧舱',desc:'独享静谧 · 深度修复',price:398},
+  {name:'双人氧舱',desc:'与亲友同行 · 同频疗愈',price:698},
+  {name:'私享舱',desc:'VIP 专属 · 定制服务',price:998}
+];
+var STORES=[
+  {id:'store-1',n:'西溪旗舰店',dist:'1.2 km',rating:'5.0',addr:'西湖区 文二西路 88 号 · 西溪湿地东门',scene:'#scene-1',fullDays:[]},
+  {id:'store-2',n:'城央会馆店',dist:'2.8 km',rating:'4.9',addr:'上城区 中山中路 106 号 · 南宋御街口',scene:'#scene-2',fullDays:[]},
+  {id:'store-3',n:'森林氧吧店',dist:'6.5 km',rating:'4.8',addr:'余杭区 长乐林场 6 号 · 甘岭湖畔',scene:'#scene-3',fullDays:[]},
+  {id:'store-4',n:'云端私享店',dist:'3.4 km',rating:'5.0',addr:'滨江区 江南大道 1200 号 48F · 云端会所',scene:'#scene-4',fullDays:[0]}
+];
+var COACHES=[
+  {id:0,name:'林清和',title:'金牌睡眠顾问',chief:false,years:8,rating:'4.9',served:'1,286',skills:['深氧调理','压力舒缓'],courses:['deep','sleep'],store:'store-1',time:'10:00-21:30',av:'#av-1'},
+  {id:1,name:'苏蔓',title:'首席健康大使',chief:true,years:10,rating:'5.0',served:'1,860',skills:['睡眠管理','香眠疗法'],courses:['sleep'],store:'store-1',time:'11:30-21:30',av:'#av-2'},
+  {id:2,name:'顾晚晴',title:'健康大使',chief:false,years:5,rating:'4.9',served:'742',skills:['冥想引导','深氧调理'],courses:['deep'],store:'store-2',time:'12:30-21:30',av:'#av-3'},
+  {id:3,name:'沈既明',title:'金牌顾问',chief:false,years:9,rating:'4.9',served:'1,538',skills:['睡眠管理','舌诊健康'],courses:['sleep'],store:'store-2',time:'10:00-20:30',av:'#av-4'},
+  {id:4,name:'陈屿',title:'高级健康大使',chief:false,years:6,rating:'4.8',served:'963',skills:['呼吸训练','四维打卡'],courses:['breath'],store:'store-3',time:'11:30-20:30',av:'#av-5'},
+  {id:5,name:'白露',title:'首席私享顾问',chief:true,years:11,rating:'5.0',served:'2,104',skills:['VIP 私享定制','双人舱疗愈'],courses:['private'],store:'store-4',time:'12:30-22:00',av:'#av-6'}
+];
+var DATES=[
+  {d:'11.26',wd:'周四',full:'11月26日',today:true},
+  {d:'11.27',wd:'周五',full:'11月27日'},
+  {d:'11.28',wd:'周六',full:'11月28日'},
+  {d:'11.29',wd:'周日',full:'11月29日'},
+  {d:'11.30',wd:'周一',full:'11月30日'},
+  {d:'12.01',wd:'周二',full:'12月01日'},
+  {d:'12.02',wd:'周三',full:'12月02日'},
+  {d:'12.03',wd:'周四',full:'12月03日'}
+];
+var state={date:0};
+var listInit=false;
+
+function storeById(id){for(var i=0;i<STORES.length;i++)if(STORES[i].id===id)return STORES[i];return STORES[0]}
+/* 时段占用（确定性伪随机）：
+   今天 d=0 叠加到店高峰：约满 4/6，更紧张；
+   未来日期按规格公式 (教练序号+时段序号+日期序号)%3===0 约满 2/6，更宽松，且随日期变化 */
+function slotFull(c,s,d){
+  if(d===0)return (c.id+s)%3!==1;
+  return (c.id+s+d)%3===0;
+}
+function starsSvg(){
+  var s='';
+  for(var i=0;i<5;i++)s+='<path d="M'+(5+i*11.5)+' 1.2l1.4 2.8 3.1.4-2.2 2.1.5 3-2.8-1.5-2.8 1.5.5-3-2.2-2.1 3.1-.4Z" fill="#C6A15B"/>';
+  return '<svg width="59" height="11" viewBox="0 0 59 11" aria-hidden="true">'+s+'</svg>';
+}
+function add60(t){var p=t.split(':'),h=+p[0]+1,m=p[1];return (h<10?'0':'')+h+':'+m}
+
+/* ---------- 日期 / 时段筛选 ---------- */
+function renderDates(){
+  var h='';
+  for(var i=0;i<DATES.length;i++){
+    var dt=DATES[i],on=i===state.date;
+    var lab=dt.today?'今天':(i===1?'明天':dt.wd);
+    var dd=dt.d.split('.')[1];
+    h+='<button type="button" class="date-tab'+(on?' on':'')+'" onclick="pickDate('+i+')" aria-label="'+dt.full+' '+dt.wd+'" aria-pressed="'+on+'">'
+      +'<span class="wd">'+lab+'</span><span class="dd">'+dd+'</span><i class="ln"></i></button>';
+  }
+  document.getElementById('dateRow').innerHTML=h;
+  var on=document.querySelector('.date-tab.on');
+  if(on&&on.scrollIntoView){try{on.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}}
+}
+function pickDate(i){if(state.date===i)return;state.date=i;renderDates();renderList()}
+
+/* ---------- 大使列表（按门店分组，可折叠展开） ---------- */
+function coachCard(c){
+  var avail=0;
+  for(var s=0;s<6;s++){if(!slotFull(c,s,state.date))avail++;}
+  var tags=c.skills.join(' / ');
+  return '<article class="coach-card" >'
+    +'<span class="coach-av" role="img" aria-label="'+c.name+' 头像"></span>'
+    +'<div class="coach-info">'
+    +'<div class="coach-name">'+c.name+'</div>'
+    +'<div class="coach-tags">'+tags+'</div>'
+    +'<div class="coach-time">课程时间：<b class="num">'+c.time+'</b></div>'
+    +'</div>'
+    +'<div class="coach-side">'
+    +'<span class="side-lab">待约课时</span>'
+    +'<div class="side-row"><b class="side-num">'+avail+'</b>'
+    +'<button type="button" class="side-book"  aria-label="预约 '+c.name+'">预约</button></div>'
+    +'</div>'
+    +'</article>';
+}
+function groupFullHTML(){
+  return '<div class="sg-full">'
+    +'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><path d="M12 7.6v4.6l3 1.8"/></svg>'
+    +'<span>今日场次已全部约满，换个日期看看吧</span>'
+    +'<button type="button" class="sg-mini" onclick="pickDate(1)">换一天</button>'
+    +'</div>';
+}
+function storeGroup(st,cs){
+  var full=st.fullDays.indexOf(state.date)>-1;
+  var body=full?groupFullHTML():'';
+  for(var j=0;j<cs.length;j++)body+=coachCard(cs[j]);
+  return '<section class="store-group" data-store="'+st.id+'">'
+    +'<button type="button" class="sg-head" aria-expanded="true" onclick="toggleGroup(this)">'
+    +'<span class="sg-mid">'
+    +'<span class="sg-name">'+st.n+(full?'<span class="sg-full-tag">今日约满</span>':'')+'</span>'
+    +'<span class="sg-meta">距您 '+st.dist+' · 健康大使 '+cs.length+' 位</span>'
+    +'</span>'
+    +'<svg class="sg-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>'
+    +'</button>'
+    +'<div class="sg-body">'+body+'</div>'
+    +'</section>';
+}
+function toggleGroup(btn){
+  var g=btn.closest('.store-group');
+  var closed=g.classList.toggle('closed');
+  btn.setAttribute('aria-expanded',String(!closed));
+}
+function renderList(){
+  var list=document.getElementById('coachList');
+  var html='';
+  for(var i=0;i<STORES.length;i++){
+    var st=STORES[i],cs=[];
+    for(var j=0;j<COACHES.length;j++){if(COACHES[j].store===st.id)cs.push(COACHES[j]);}
+    html+=storeGroup(st,cs);
+  }
+  list.innerHTML=html;
+  if(!listInit){listInit=true;}
+  else{list.classList.remove('in');void list.offsetWidth;list.classList.add('in');}
+}
+
+/* ---------- 初始化：读取 location.hash 定位门店分组 ---------- */
+(function init(){
+  var m=location.hash.match(/store-([1-4])/);
+  renderDates();renderList();
+  if(m){
+    var g=document.querySelector('.store-group[data-store="store-'+m[1]+'"]');
+    if(g){
+      g.classList.add('hl');
+      setTimeout(function(){
+        try{g.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}
+        setTimeout(function(){g.classList.remove('hl')},1400);
+      },350);
+    }
+  }
+})();
+</script>
+</body>
+</html>
